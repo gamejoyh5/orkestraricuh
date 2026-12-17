@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Orkestra Ricuh</title>
+<meta name="claude:search" content="3D action game in the browser set in an Indonesian concert hall: the player walks freely among a batik-clad symphony orchestra holding two cymbals, crashes until the conductor gets angry, catches his baton, chases the fleeing musicians, then fights a giant angklung king boss. English, Japanese and Indonesian.">
+<meta name="description" content="3D game: you are the cymbal player in an Indonesian symphony orchestra. Crash whenever you like, anger the conductor, chase the orchestra and defeat the Giant Angklung King.">
+<meta name="theme-color" content="#1a0606">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A5%81%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140505;font-family:"Segoe UI",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",Roboto,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.ov>*{pointer-events:auto}
+.hidden{display:none!important}
+#langs{margin-top:max(10px,env(safe-area-inset-top));display:flex;gap:4px;background:rgba(20,10,5,.55);border:1px solid rgba(255,215,140,.45);border-radius:999px;padding:4px;backdrop-filter:blur(4px)}
+#langs button{border:0;background:transparent;color:#fff;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}
+#langs button.on{background:linear-gradient(#f6dfa4,#d6a84f);color:#3a2205}
+#tag{margin-top:14px;font-size:clamp(15px,2.4vw,22px);letter-spacing:.25em;color:#f5dfae;display:flex;align-items:center;gap:14px;text-shadow:0 2px 8px #000}
+#tag:before,#tag:after{content:"";width:60px;height:1px;background:rgba(245,223,174,.6)}
+#title{margin:6px 12px 0;font-size:clamp(30px,6vw,60px);font-weight:800;text-align:center;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 30px rgba(255,190,90,.25);line-height:1.15}
+.spacer{flex:1}
+.gold{border:0;cursor:pointer;font-weight:800;color:#3a2205;background:linear-gradient(#fbe9b8,#d9a948 60%,#b98426);box-shadow:0 4px 18px rgba(0,0,0,.6),inset 0 1px 0 #fff6d8;border-radius:999px}
+#startBtn{font-size:clamp(17px,2.4vw,22px);padding:14px 38px;display:flex;align-items:center;gap:10px}
+#startBtn:disabled{opacity:.6;cursor:wait}
+#howto{margin:12px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;text-align:center;font-size:14px;line-height:1.5;color:#f3e6cc;background:rgba(20,8,4,.6);padding:10px 16px;border-radius:12px;border:1px solid rgba(255,215,140,.25)}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.ib{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,215,140,.5);background:rgba(20,8,4,.6);color:#fff;font-size:17px;cursor:pointer;margin-left:6px}
+#crashBtn:active{transform:scale(.95)}
+#pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,52px);font-weight:900;pointer-events:none;text-shadow:0 3px 12px rgba(0,0,0,.9);opacity:0;white-space:nowrap}
+#pop.show{animation:pop .9s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.panel{margin:auto;background:linear-gradient(rgba(40,14,8,.92),rgba(20,6,4,.94));border:1px solid rgba(255,215,140,.5);border-radius:18px;padding:26px 30px;text-align:center;min-width:280px;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.panel h2{margin:0 0 8px;font-size:clamp(22px,4vw,32px);color:#ffe3a3}
+.panel .stars{font-size:42px;letter-spacing:6px;color:#ffd24a;text-shadow:0 0 14px rgba(255,190,60,.6);margin:6px 0}
+.panel .stars i{font-style:normal;color:#5a4030;text-shadow:none}
+.panel p{margin:6px 0;color:#f3e6cc;font-size:16px}
+.panel .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.panel .gold{padding:11px 24px;font-size:16px}
+.ghost{background:transparent;border:1px solid rgba(255,215,140,.6);color:#ffe3a3;border-radius:999px;padding:11px 22px;font-weight:700;font-size:16px;cursor:pointer}
+#counters{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+#counters div{background:rgba(20,8,4,.6);border:1px solid rgba(255,215,140,.35);padding:6px 12px;border-radius:999px;text-shadow:0 1px 3px #000;width:max-content}
+#crashWrap{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;pointer-events:none}
+#crashWrap>*{pointer-events:auto}
+#crashWrap.side{left:auto;right:16px;transform:none;flex-wrap:wrap;justify-content:flex-end;width:220px}
+#crashBtn{font-size:21px;padding:0 22px;min-width:128px;height:58px;display:flex;align-items:center;justify-content:center;gap:6px;touch-action:none}
+#crashWrap.side #crashBtn{width:96px;height:96px;min-width:0;border-radius:50%;font-size:17px;padding:0;flex-direction:column;gap:0}
+#crashBtn:active{transform:scale(.95)}
+#crashBtn.charging{box-shadow:0 0 0 6px rgba(255,210,80,.55),0 0 30px #ffb43a;animation:pulse .25s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(255,210,80,.8),0 0 40px #ffb43a}}
+.act{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,215,140,.6);background:rgba(30,12,6,.75);color:#ffe3a3;font-weight:800;font-size:14px;cursor:pointer;touch-action:none}
+#hint{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);font-weight:700;color:#ffe3a3;text-shadow:0 2px 6px #000;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:92vw;background:rgba(20,8,4,.45);padding:6px 14px;border-radius:12px}
+#bossBar{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(520px,70vw);text-align:center;pointer-events:none;text-shadow:0 2px 6px #000}
+#bossName{font-weight:800;font-size:18px;color:#ffe3a3;letter-spacing:.08em}
+#bossPhase{font-size:12px;color:#f3d6a8;margin-top:3px}
+.bar{height:10px;background:rgba(0,0,0,.6);border:1px solid rgba(255,215,140,.6);border-radius:6px;overflow:hidden;margin-top:4px}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf4a);transition:width .25s}
+#hpBox{position:fixed;left:14px;top:max(64px,calc(env(safe-area-inset-top) + 54px));width:180px;font-weight:700;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000}
+#hpFill{height:100%;width:100%;background:linear-gradient(90deg,#3ad16a,#b6f56a);transition:width .25s}
+#joy{position:fixed;left:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,215,140,.45);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:linear-gradient(#fbe9b8,#d9a948);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#soundTip{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);padding:10px 20px;font-size:16px;z-index:4;animation:pulse .6s infinite alternate}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(200,0,0,.75) 100%)}
+#fade{position:fixed;inset:0;pointer-events:none;opacity:0;background:#000;transition:opacity .8s}
+@media (max-height:500px){#hint{bottom:90px;font-size:13px}}
+@media (max-aspect-ratio:1/1){#hint{top:calc(env(safe-area-inset-top) + 150px);bottom:auto;font-size:13px;max-width:86vw}#bossBar{top:calc(env(safe-area-inset-top) + 58px);width:86vw}#hpBox{top:calc(env(safe-area-inset-top) + 118px)}#crashWrap.side{width:190px;right:10px}#joy{left:14px;width:120px;height:120px}}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140505;z-index:5;font-size:16px;color:#f5dfae;flex-direction:column;gap:12px}
+#bar{width:200px;height:6px;background:#3a1a10;border-radius:3px;overflow:hidden}
+#bar div{height:100%;width:0;background:linear-gradient(90deg,#f6dfa4,#d6a84f);transition:width .2s}
+#credit{position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);pointer-events:none}
+@media (max-width:600px){#tag{letter-spacing:.12em;font-size:14px;text-align:center}#tag:before,#tag:after{width:22px}#langs button{padding:6px 9px;font-size:12px}}
+@media (max-height:500px){#title{font-size:28px}#tag{margin-top:6px}#howto{display:none}#crashWrap{bottom:8px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loading"><div data-t="loading">Loading…</div><div id="bar"><div></div></div></div>
+
+<div id="menu" class="ov">
+  <div id="langs"></div>
+  <div id="tag" data-t="tag"></div>
+  <div id="title" data-t="title"></div>
+  <div class="spacer"></div>
+  <button id="startBtn" class="gold" disabled>▶ <span data-t="start"></span></button>
+  <div id="howto" data-t="howto"></div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="counters"></div>
+  <div style="margin-left:auto"><button class="ib" id="muteBtn" aria-label="sound">🔊</button><button class="ib" id="pauseBtn" aria-label="pause">❚❚</button></div>
+</div>
+<div id="bossBar" class="hidden"><div id="bossName"></div><div class="bar"><div id="bossFill"></div></div><div id="bossPhase"></div></div>
+<div id="hpBox" class="hidden"><span id="hpLabel"></span><div class="bar"><div id="hpFill"></div></div></div>
+<div id="hint"></div>
+<div id="pop"></div>
+<div id="crashWrap" class="hidden">
+  <button id="throwBtn" class="act hidden"><span id="throwLbl"></span></button>
+  <button id="dodgeBtn" class="act hidden"><span id="dodgeLbl"></span></button>
+  <button id="crashBtn" class="gold">✦ <span id="crashLbl"></span></button>
+</div>
+<div id="joy" class="hidden"><div id="knob"></div></div>
+<button id="soundTip" class="gold hidden">🔊 <span data-t="soundOn"></span></button>
+<div id="hurt"></div>
+<div id="fade"></div>
+<div id="pauseOv" class="ov hidden" style="background:rgba(0,0,0,.45)">
+  <div class="panel"><h2 data-t="paused"></h2><div class="row"><button class="gold" id="resumeBtn" data-t="resume"></button><button class="ghost" id="quitBtn" data-t="home"></button></div></div>
+</div>
+<div id="resultOv" class="ov hidden" style="background:rgba(0,0,0,.35)">
+  <div class="panel"><h2 id="resTitle"></h2><div class="stars" id="resStars"></div><p id="resLine1"></p><p id="resLine2"></p>
+  <div class="row"><button class="gold" id="againBtn" data-t="again"></button><button class="ghost" id="homeBtn" data-t="home"></button></div></div>
+</div>
+<div id="credit">3D characters: Quaternius (CC0)</div>
+
+<script type="importmap">{"imports":{"three":"./js/three.module.js"}}</script>
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>
